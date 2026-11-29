@@ -9,7 +9,7 @@ output "address" {
 }
 
 output "route_tag" {
-  description = "Network tag to put on workloads that egress through the proxy."
+  description = "Network tag that puts a workload on the proxy route, or null when the route applies to every VM."
   value       = var.route_tag
 }
 

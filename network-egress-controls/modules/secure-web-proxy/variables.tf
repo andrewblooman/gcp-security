@@ -36,9 +36,15 @@ variable "ports" {
 }
 
 variable "route_tag" {
-  description = "Network tag that sends a workload's 0.0.0.0/0 traffic to the proxy."
+  description = <<-EOT
+    Which VMs the proxy route applies to. Required, so the caller chooses explicitly:
+      null      every VM in the VPC (the target design: internet access always goes via the proxy)
+      "<tag>"   only VMs with this network tag. Use it to migrate an existing VPC one app at
+                a time, then switch to null.
+    Routes can't be scoped to a subnet, only to tags. The non-web path opts out with its
+    own, more preferred route (see the vpc module).
+  EOT
   type        = string
-  default     = "use-swp"
 }
 
 variable "route_priority" {

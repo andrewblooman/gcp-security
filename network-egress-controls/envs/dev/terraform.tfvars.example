@@ -11,8 +11,12 @@ swp_apps = {
   # }
 }
 
-# Non-web egress (SFTP etc.): set nonweb_subnet_cidr and put those workloads there,
-# without the use-swp tag.
+# Every VM goes through the proxy by default. On a VPC with existing workloads,
+# migrate one app at a time with a tag, then remove it:
+# swp_route_tag = "use-swp"
+
+# Non-web egress (SFTP etc.): set nonweb_subnet_cidr, put those workloads there and
+# give them the nonweb-egress tag so they skip the proxy and use the subnet's NAT.
 # nonweb_subnet_cidr = "10.10.1.0/24"
 # fqdn_allows = {
 #   partner-sftp = {

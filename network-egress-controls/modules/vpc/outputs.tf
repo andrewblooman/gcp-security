@@ -27,3 +27,8 @@ output "nonweb_subnet_id" {
   description = "Non-web subnet ID, or null."
   value       = one(google_compute_subnetwork.nonweb[*].id)
 }
+
+output "nonweb_route_tag" {
+  description = "Tag for non-web workloads (skips the proxy), or null when there is no non-web subnet."
+  value       = var.nonweb_subnet_cidr == null ? null : var.nonweb_route_tag
+}

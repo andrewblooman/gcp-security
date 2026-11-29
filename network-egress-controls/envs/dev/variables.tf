@@ -28,6 +28,12 @@ variable "nonweb_subnet_cidr" {
   default     = null
 }
 
+variable "swp_route_tag" {
+  description = "null (default here, because dev builds its own empty VPC) routes every VM through the proxy. Set a tag only to migrate a VPC with existing workloads one app at a time."
+  type        = string
+  default     = null
+}
+
 variable "swp_apps" {
   description = "Per-app domain allow lists for the proxy: name => { priority, service_accounts, domains }."
   type = map(object({

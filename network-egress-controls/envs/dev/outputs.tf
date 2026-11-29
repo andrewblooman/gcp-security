@@ -7,8 +7,13 @@ output "proxy_address" {
 }
 
 output "route_tag" {
-  description = "Tag workloads with this to send their web traffic through the proxy."
+  description = "Tag that puts a workload on the proxy route, or null when every VM uses it."
   value       = module.swp.route_tag
+}
+
+output "nonweb_route_tag" {
+  description = "Tag for non-web workloads on the non-web subnet (skips the proxy), or null."
+  value       = module.vpc.nonweb_route_tag
 }
 
 output "firewall_policy" {

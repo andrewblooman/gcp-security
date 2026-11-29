@@ -55,6 +55,7 @@ module "swp" {
   network_id    = module.vpc.network_id
   subnetwork_id = module.vpc.workload_subnet_id
   address       = cidrhost(var.workload_subnet_cidr, 100)
+  route_tag     = var.swp_route_tag
   allow_rules   = merge(var.swp_apps, local.test_vm_apps)
 
   # The gateway needs the proxy-only subnet to exist first

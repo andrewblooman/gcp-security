@@ -1,4 +1,4 @@
-# A small VM on the proxy route to run the Step 4 checks from:
+# A small VM on the workload subnet (on the proxy route) to run the Step 4 checks from:
 #   curl -sI https://api.github.com          -> allowed
 #   curl -sI https://example.com             -> refused by the proxy
 # Reach it with: gcloud compute ssh egress-test --tunnel-through-iap --zone <zone>
@@ -20,7 +20,7 @@ resource "google_compute_instance" "test_vm" {
   name         = "egress-test"
   zone         = "${var.region}-a"
   machine_type = "e2-micro"
-  tags         = [module.swp.route_tag]
+  tags         = module.swp.route_tag == null ? [] : [module.swp.route_tag]
 
   boot_disk {
     initialize_params {

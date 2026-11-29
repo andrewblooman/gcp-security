@@ -55,8 +55,9 @@ resource "google_network_services_gateway" "this" {
   delete_swg_autogen_router_on_destroy = true
 }
 
-# Only workloads carrying route_tag use the proxy. Without the tag (and with no
-# external IP or NAT) there is no path to the internet.
+# The VPC's way out to the internet. Untagged (route_tag = null), it applies to
+# every VM, so egress controls can't be skipped by forgetting a tag. Exceptions
+# opt OUT with a more preferred, tagged route (the non-web path).
 resource "google_compute_route" "via_proxy" {
   project      = var.project_id
   name         = "${var.name}-via-swp"
@@ -64,7 +65,7 @@ resource "google_compute_route" "via_proxy" {
   dest_range   = "0.0.0.0/0"
   next_hop_ilb = var.address
   priority     = var.route_priority
-  tags         = [var.route_tag]
+  tags         = var.route_tag == null ? null : [var.route_tag]
 
   depends_on = [google_network_services_gateway.this]
 }

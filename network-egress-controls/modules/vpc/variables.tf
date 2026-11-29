@@ -29,6 +29,18 @@ variable "nonweb_subnet_cidr" {
   default     = null
 }
 
+variable "nonweb_route_tag" {
+  description = "Network tag for non-web workloads. Their 0.0.0.0/0 traffic skips the proxy and leaves through the non-web subnet's NAT. On any other subnet the tag reaches nothing: no NAT, no external IP."
+  type        = string
+  default     = "nonweb-egress"
+}
+
+variable "nonweb_route_priority" {
+  description = "Priority of the non-web bypass route. Must be lower (more preferred) than the proxy route's priority (900 by default)."
+  type        = number
+  default     = 800
+}
+
 variable "private_google_access_dns" {
   description = "Resolve *.googleapis.com to private.googleapis.com (199.36.153.8/30) so Google API traffic skips the proxy."
   type        = bool
