@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars (git-ignored). No secrets belong here.
+project_id = "my-security-dev"
+region     = "europe-west2"
+
+github_org             = "my-org"
+github_app_id          = "123456"
+github_installation_id = "7890123"
+linear_team_id         = "YOUR_TEAM_ID"
+repo_allowlist         = ["my-app"]
+
+# Phase 2: set once the image is pushed and the repo is connected to Cloud Build
+# job_image             = "europe-west2-docker.pkg.dev/my-security-dev/security/vuln-remediator@sha256:..."
+# build_config_repo_uri = "https://github.com/andrewblooman/gcp-cloudbuild-ai-remediation"
+# trivy_image           = "aquasec/trivy@sha256:..."
+# sdk_image             = "gcr.io/google.com/cloudsdktool/cloud-sdk:slim@sha256:..."
+
+# job_extra_env = {
+#   CLAUDE_MAX_TURNS      = "30"
+#   CLAUDE_MAX_BUDGET_USD = "5"
+# }
