@@ -1,0 +1,39 @@
+# Copy to terraform.tfvars (git-ignored).
+project_id = "my-egress-dev"
+region     = "europe-west2"
+
+# Per-application allow lists. One app's list should not become everyone's.
+swp_apps = {
+  # app-allowed = {
+  #   priority         = 100
+  #   service_accounts = ["app@my-egress-dev.iam.gserviceaccount.com"]
+  #   domains          = ["api.github.com", "*.example-vendor.com"]
+  # }
+}
+
+# Non-web egress (SFTP etc.): set nonweb_subnet_cidr and put those workloads there,
+# without the use-swp tag.
+# nonweb_subnet_cidr = "10.10.1.0/24"
+# fqdn_allows = {
+#   partner-sftp = {
+#     priority         = 500
+#     service_accounts = ["sftp-client@my-egress-dev.iam.gserviceaccount.com"]
+#     fqdns            = ["sftp.partner.example.com"]
+#     ports            = ["22"]
+#   }
+# }
+
+# UK sanctions (RU, BY) plus common high-risk jurisdictions. Agree with legal and compliance.
+denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU"]
+
+# Step 1 org policies. Start on this project only, never the org on day one.
+# org_policy_parent = "projects/my-egress-dev"
+
+create_test_vm  = true
+test_vm_domains = ["api.github.com"]
+
+# Egress log retention (the _Default bucket keeps only 30 days).
+# FCA record-keeping and incident investigation typically need 1 year or more.
+log_retention_days = 365
+lock_log_bucket    = false # true is IRREVERSIBLE: use in prod once retention is agreed
+siem_export        = false # true creates a Pub/Sub topic for your SIEM to subscribe to

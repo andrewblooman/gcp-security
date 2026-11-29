@@ -1,0 +1,114 @@
+name: terraform
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: 1.15.9
+  SNYK_VERSION: v1.1309.0
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  fmt:
+    name: fmt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - run: terraform fmt -recursive -check -diff
+
+  discover:
+    name: find envs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      envs: ${{ steps.envs.outputs.envs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Every <project>/envs/<env> root, so new projects and envs are picked up automatically
+      - id: envs
+        run: |
+          envs=$(find . -mindepth 3 -maxdepth 3 -type d -path './*/envs/*' -printf '%P\n' | sort | jq -R . | jq -cs .)
+          echo "envs=$envs" >> "$GITHUB_OUTPUT"
+          echo "$envs"
+
+  validate:
+    name: validate (${{ matrix.env }})
+    needs: discover
+    if: needs.discover.outputs.envs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.discover.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      # No backend and no credentials: validation only, providers come from the committed lock file
+      - working-directory: ${{ matrix.env }}
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+
+  snyk-iac:
+    name: snyk iac
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to code scanning
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Skip without SNYK_TOKEN
+        if: env.SNYK_TOKEN == ''
+        run: echo "::warning::SNYK_TOKEN is not set (or this is a fork PR); skipping Snyk IaC."
+      # Pinned CLI version; the setup script verifies its sha256
+      - uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        if: env.SNYK_TOKEN != ''
+        with:
+          snyk-version: ${{ env.SNYK_VERSION }}
+      # Fails on medium or above. Low findings are reviewed and accepted in the project READMEs.
+      - id: scan
+        if: env.SNYK_TOKEN != ''
+        run: |
+          rc=0
+          snyk iac test . --severity-threshold=medium --sarif-file-output=snyk.sarif || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: env.SNYK_TOKEN != '' && hashFiles('snyk.sarif') != ''
+        with:
+          sarif_file: snyk.sarif
+          category: snyk-iac
+      - name: Fail on findings or scan errors
+        if: env.SNYK_TOKEN != '' && steps.scan.outputs.rc != '0'
+        run: |
+          echo "snyk iac test exited ${{ steps.scan.outputs.rc }} (1 = findings at medium or above, 2/3 = scan error)"
+          exit 1
