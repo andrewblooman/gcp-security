@@ -28,6 +28,12 @@ variable "nonweb_subnet_cidr" {
   default     = null
 }
 
+variable "swp_route_tag" {
+  description = "null (default here, because dev builds its own empty VPC) routes every VM through the proxy. Set a tag only to migrate a VPC with existing workloads one app at a time."
+  type        = string
+  default     = null
+}
+
 variable "swp_apps" {
   description = "Per-app domain allow lists for the proxy: name => { priority, service_accounts, domains }."
   type = map(object({
@@ -53,19 +59,13 @@ variable "fqdn_allows" {
 
 variable "denied_region_codes" {
   type    = list(string)
-  default = ["BY", "CN", "CU", "IR", "KP", "RU"]
+  default = ["BY", "CN", "CU", "IR", "KP", "RU", "XC", "XD"]
 }
 
 variable "final_deny" {
   description = "Deny all other egress. On by default in dev only because dev builds its own empty VPC; set false while discovering traffic on a VPC with existing workloads."
   type        = bool
   default     = true
-}
-
-variable "org_policy_parent" {
-  description = "Where to set the Step 1 org policies (organizations/<id>, folders/<id> or projects/<id>). null skips them."
-  type        = string
-  default     = null
 }
 
 variable "create_test_vm" {

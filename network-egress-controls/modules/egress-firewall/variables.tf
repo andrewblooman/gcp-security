@@ -32,9 +32,9 @@ variable "threat_intelligence_lists" {
 }
 
 variable "denied_region_codes" {
-  description = "ISO 3166 country codes to deny (priority 200). Defaults cover UK (OFSI) sanctions on Russia and Belarus plus common high-risk jurisdictions. Agree yours with legal and compliance. Empty skips the rule."
+  description = "ISO 3166 country codes to deny (priority 200). Defaults cover UK (OFSI) sanctions on Russia, Belarus and occupied Ukraine (XC Crimea; XD the so-called Donetsk and Luhansk republics) plus common high-risk jurisdictions. Agree yours with legal and compliance. Empty skips the rule."
   type        = list(string)
-  default     = ["BY", "CN", "CU", "IR", "KP", "RU"]
+  default     = ["BY", "CN", "CU", "IR", "KP", "RU", "XC", "XD"]
 }
 
 variable "internal_ranges" {
@@ -53,6 +53,23 @@ variable "web_service_accounts" {
   description = "Service accounts allowed tcp:80/443 to anywhere (priority 400). Only safe for workloads on the proxy route, where SWP makes the final decision."
   type        = list(string)
   default     = []
+}
+
+variable "web_source_ranges" {
+  description = <<-EOT
+    Source ranges for the web rule (priority 400): the proxy-routed workload subnet(s) only.
+    Stops a VM running as one of web_service_accounts in another subnet (for example
+    the non-web subnet, which has NAT) from going direct on 80/443. It cannot stop a VM
+    with an external IP on these subnets: block external IPs with the
+    compute.vmExternalIpAccess org policy.
+  EOT
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.web_service_accounts) == 0 || length(var.web_source_ranges) > 0
+    error_message = "web_source_ranges is required when web_service_accounts is set: limit the web rule to the proxy-routed subnet(s)."
+  }
 }
 
 variable "fqdn_allows" {

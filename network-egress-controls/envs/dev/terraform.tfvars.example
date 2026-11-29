@@ -11,8 +11,12 @@ swp_apps = {
   # }
 }
 
-# Non-web egress (SFTP etc.): set nonweb_subnet_cidr and put those workloads there,
-# without the use-swp tag.
+# Every VM goes through the proxy by default. On a VPC with existing workloads,
+# migrate one app at a time with a tag, then remove it:
+# swp_route_tag = "use-swp"
+
+# Non-web egress (SFTP etc.): set nonweb_subnet_cidr, put those workloads there and
+# give them the nonweb-egress tag so they skip the proxy and use the subnet's NAT.
 # nonweb_subnet_cidr = "10.10.1.0/24"
 # fqdn_allows = {
 #   partner-sftp = {
@@ -23,11 +27,8 @@ swp_apps = {
 #   }
 # }
 
-# UK sanctions (RU, BY) plus common high-risk jurisdictions. Agree with legal and compliance.
-denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU"]
-
-# Step 1 org policies. Start on this project only, never the org on day one.
-# org_policy_parent = "projects/my-egress-dev"
+# UK sanctions (RU, BY, occupied Ukraine: XC Crimea, XD Donetsk/Luhansk) plus common high-risk jurisdictions. Agree with legal and compliance.
+denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU", "XC", "XD"]
 
 create_test_vm  = true
 test_vm_domains = ["api.github.com"]

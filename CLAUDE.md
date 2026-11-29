@@ -27,7 +27,7 @@ CI (`.github/workflows/terraform.yml`) runs the same checks: `fmt`, `validate` o
 - Images are pinned by digest, enforced by `validation` blocks. Never fill a digest you have not verified.
 - Grant IAM on the narrowest resource with `*_iam_member` (additive). Avoid `*_iam_policy` / `*_iam_binding` unless the authoritative overwrite is the point.
 - Buckets keep UBLA and public access prevention. VMs get no external IP. Firewall rules log.
-- Disruptive controls (org policies, default deny) stay opt-in via variables. Org policies default to a project parent in examples, never the org.
+- Disruptive controls (for example a default-deny rule) stay opt-in via variables.
 - Mark anything not verified against real GCP behaviour (log filters, metric labels, API body shapes) as unverified in the project README.
 
 ## Conventions
