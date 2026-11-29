@@ -53,19 +53,13 @@ variable "fqdn_allows" {
 
 variable "denied_region_codes" {
   type    = list(string)
-  default = ["BY", "CN", "CU", "IR", "KP", "RU"]
+  default = ["BY", "CN", "CU", "IR", "KP", "RU", "XC", "XD"]
 }
 
 variable "final_deny" {
   description = "Deny all other egress. On by default in dev only because dev builds its own empty VPC; set false while discovering traffic on a VPC with existing workloads."
   type        = bool
   default     = true
-}
-
-variable "org_policy_parent" {
-  description = "Where to set the Step 1 org policies (organizations/<id>, folders/<id> or projects/<id>). null skips them."
-  type        = string
-  default     = null
 }
 
 variable "create_test_vm" {

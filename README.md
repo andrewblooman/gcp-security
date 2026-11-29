@@ -14,7 +14,7 @@ A monorepo of **security-focused projects for Google Cloud**: controls you deplo
 | Project | What it secures | Key GCP services |
 | --- | --- | --- |
 | [container-remediation-pipeline](container-remediation-pipeline/) | Critical, fixable container CVEs: Trivy scans images, and Claude Code opens a minimal fix PR for a human to review | Cloud Build, Cloud Run jobs, Artifact Registry, Secret Manager, Cloud Scheduler |
-| [network-egress-controls](network-egress-controls/) | Outbound traffic: allow-listed domains per workload, plus blocks on restricted countries and known bad destinations | Secure Web Proxy (next hop), Cloud NGFW, Cloud DNS, Org Policy |
+| [network-egress-controls](network-egress-controls/) | Outbound traffic: allow-listed domains per workload, plus blocks on restricted countries and known bad destinations | Secure Web Proxy (next hop), Cloud NGFW, Cloud DNS, Cloud Logging |
 
 ## Project layout
 
@@ -49,7 +49,7 @@ terraform apply tfplan
 - **Secure by default.** Modules hard-code the safe options (for example, uniform bucket-level access and public access prevention) rather than exposing them as switches.
 - **Least privilege.** IAM is granted on the narrowest resource, to a dedicated service account per component.
 - **Pinned inputs.** Container images are pinned by digest, and inputs are validated.
-- **Roll out safely.** Disruptive controls such as org policies and default-deny rules are opt-in, and each project's README gives the rollout order.
+- **Roll out safely.** Disruptive controls such as default-deny rules are opt-in, and each project's README gives the rollout order.
 
 ## Status
 

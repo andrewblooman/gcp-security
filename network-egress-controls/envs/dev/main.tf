@@ -8,7 +8,6 @@ locals {
     "dns.googleapis.com",
     "logging.googleapis.com",
     "monitoring.googleapis.com",
-    "orgpolicy.googleapis.com",
     "pubsub.googleapis.com",
     "iap.googleapis.com",
   ]
@@ -46,17 +45,6 @@ module "vpc" {
   depends_on = [google_project_service.this]
 }
 
-# ---- Step 1: close the other ways out ---------------------------------------
-
-module "org_policies" {
-  source = "../../modules/org-policies"
-  count  = var.org_policy_parent == null ? 0 : 1
-
-  parent = var.org_policy_parent
-
-  depends_on = [google_project_service.this]
-}
-
 # ---- Step 2: domain allow lists (Secure Web Proxy, next hop mode) -----------
 
 module "swp" {
@@ -82,6 +70,7 @@ module "egress_firewall" {
   network_id           = module.vpc.network_id
   denied_region_codes  = var.denied_region_codes
   web_service_accounts = module.swp.service_accounts
+  web_source_ranges    = [module.vpc.workload_subnet_cidr]
   fqdn_allows          = var.fqdn_allows
   final_deny           = var.final_deny
 

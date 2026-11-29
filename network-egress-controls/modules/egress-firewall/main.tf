@@ -6,7 +6,7 @@
 #   200    deny restricted countries
 #   300    allow internal ranges
 #   310    allow private.googleapis.com
-#   400    allow web (80/443) for proxy-routed service accounts
+#   400    allow web (80/443) for proxy-routed service accounts, from the workload subnet only
 #   500+   allow non-web FQDN/port per service account
 #   10000  deny everything else
 
@@ -122,6 +122,7 @@ resource "google_compute_network_firewall_policy_rule" "allow_web_via_proxy" {
   target_service_accounts = distinct(var.web_service_accounts)
 
   match {
+    src_ip_ranges  = var.web_source_ranges
     dest_ip_ranges = ["0.0.0.0/0"]
     layer4_configs {
       ip_protocol = "tcp"

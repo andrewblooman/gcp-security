@@ -23,11 +23,8 @@ swp_apps = {
 #   }
 # }
 
-# UK sanctions (RU, BY) plus common high-risk jurisdictions. Agree with legal and compliance.
-denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU"]
-
-# Step 1 org policies. Start on this project only, never the org on day one.
-# org_policy_parent = "projects/my-egress-dev"
+# UK sanctions (RU, BY, occupied Ukraine: XC Crimea, XD Donetsk/Luhansk) plus common high-risk jurisdictions. Agree with legal and compliance.
+denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU", "XC", "XD"]
 
 create_test_vm  = true
 test_vm_domains = ["api.github.com"]
