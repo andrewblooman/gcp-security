@@ -1,0 +1,12 @@
+# Snyk policy. Every ignore needs a reason and an expiry; keep them narrow.
+version: v1.25.0
+ignore:
+  SNYK-CC-GCP-284:
+    - 'network-egress-controls/envs/dev/test_vm.tf > *':
+        reason: >-
+          False positive. egress-test-nosa deliberately omits service_account to
+          stand in for an attacker's VM; via the API (and Terraform) that means no
+          service account, not the default one. egress-test uses a dedicated
+          account. The README's "Proving it" steps check the metadata server
+          returns no account.
+        expires: 2027-06-01T00:00:00.000Z

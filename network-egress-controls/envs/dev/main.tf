@@ -4,6 +4,7 @@ locals {
     "iam.googleapis.com",
     "networksecurity.googleapis.com",
     "networkservices.googleapis.com",
+    "networkconnectivity.googleapis.com",
     "certificatemanager.googleapis.com",
     "dns.googleapis.com",
     "logging.googleapis.com",
@@ -55,8 +56,10 @@ module "swp" {
   network_id    = module.vpc.network_id
   subnetwork_id = module.vpc.workload_subnet_id
   address       = cidrhost(var.workload_subnet_cidr, 100)
-  route_tag     = var.swp_route_tag
   allow_rules   = merge(var.swp_apps, local.test_vm_apps)
+
+  # Every VM on the workload subnet, tagged or not, with or without a service account
+  proxied_source_ranges = [var.workload_subnet_cidr]
 
   # The gateway needs the proxy-only subnet to exist first
   depends_on = [module.vpc]
@@ -76,6 +79,16 @@ module "egress_firewall" {
   final_deny           = var.final_deny
 
   depends_on = [google_project_service.this]
+}
+
+# ---- Folder guardrail: no internet from any other VPC -----------------------
+
+module "folder_guardrail" {
+  source = "../../modules/folder-egress-guardrail"
+  count  = var.guardrail_folder_id == null ? 0 : 1
+
+  folder_id         = var.guardrail_folder_id
+  approved_networks = [module.vpc.network_self_link]
 }
 
 # ---- Step 4: log and alert ---------------------------------------------------

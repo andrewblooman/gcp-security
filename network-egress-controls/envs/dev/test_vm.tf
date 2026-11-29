@@ -1,7 +1,14 @@
-# A small VM on the workload subnet (on the proxy route) to run the Step 4 checks from:
-#   curl -sI https://api.github.com          -> allowed
-#   curl -sI https://example.com             -> refused by the proxy
-# Reach it with: gcloud compute ssh egress-test --tunnel-through-iap --zone <zone>
+# Two small VMs on the workload subnet to prove the controls (see README, "Proving it"):
+#   egress-test       allow-listed service account: only its domains, through the proxy
+#   egress-test-nosa  no service account, no tags (an attacker's VM): no internet at all
+# Reach them with the commands in `terraform output test_vms`.
+
+locals {
+  test_vms = var.create_test_vm ? {
+    egress-test      = { with_sa = true }
+    egress-test-nosa = { with_sa = false }
+  } : {}
+}
 
 resource "google_service_account" "test_vm" {
   count = var.create_test_vm ? 1 : 0
@@ -14,13 +21,12 @@ resource "google_service_account" "test_vm" {
 }
 
 resource "google_compute_instance" "test_vm" {
-  count = var.create_test_vm ? 1 : 0
+  for_each = local.test_vms
 
   project      = var.project_id
-  name         = "egress-test"
+  name         = each.key
   zone         = "${var.region}-a"
   machine_type = "e2-micro"
-  tags         = module.swp.route_tag == null ? [] : [module.swp.route_tag]
 
   boot_disk {
     initialize_params {
@@ -28,14 +34,22 @@ resource "google_compute_instance" "test_vm" {
     }
   }
 
-  # No access_config block: no external IP
   network_interface {
     subnetwork = module.vpc.workload_subnet_id
+
+    # Test only: proves an external IP doesn't bypass the proxy or the firewall
+    dynamic "access_config" {
+      for_each = var.test_vm_external_ip ? [1] : []
+      content {}
+    }
   }
 
-  service_account {
-    email  = google_service_account.test_vm[0].email
-    scopes = ["cloud-platform"]
+  dynamic "service_account" {
+    for_each = each.value.with_sa ? [1] : []
+    content {
+      email  = google_service_account.test_vm[0].email
+      scopes = ["cloud-platform"]
+    }
   }
 
   shielded_instance_config {
@@ -52,18 +66,18 @@ resource "google_compute_instance" "test_vm" {
   depends_on = [module.swp]
 }
 
-# IAP TCP forwarding range, SSH to the test VM only
+# SSH from the IAP TCP forwarding range only. Untargeted, because the no-SA VM
+# has no service account to target; OS Login still controls who can log in.
 resource "google_compute_network_firewall_policy_rule" "iap_ssh" {
   count = var.create_test_vm ? 1 : 0
 
-  project                 = var.project_id
-  firewall_policy         = module.egress_firewall.policy_name
-  rule_name               = "allow-iap-ssh-test-vm"
-  priority                = 20
-  direction               = "INGRESS"
-  action                  = "allow"
-  enable_logging          = true
-  target_service_accounts = [google_service_account.test_vm[0].email]
+  project         = var.project_id
+  firewall_policy = module.egress_firewall.policy_name
+  rule_name       = "allow-iap-ssh"
+  priority        = 20
+  direction       = "INGRESS"
+  action          = "allow"
+  enable_logging  = true
 
   match {
     src_ip_ranges = ["35.235.240.0/20"]

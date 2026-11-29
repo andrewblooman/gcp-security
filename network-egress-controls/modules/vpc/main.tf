@@ -84,20 +84,6 @@ resource "google_compute_router_nat" "nonweb" {
   }
 }
 
-# Non-web workloads opt out of the proxy route: SFTP and similar can't go
-# through a web proxy. The egress firewall still only allows their FQDN/port.
-resource "google_compute_route" "nonweb_bypass" {
-  count = var.nonweb_subnet_cidr == null ? 0 : 1
-
-  project          = var.project_id
-  name             = "${var.name}-nonweb-bypass"
-  network          = google_compute_network.this.id
-  dest_range       = "0.0.0.0/0"
-  next_hop_gateway = "default-internet-gateway"
-  priority         = var.nonweb_route_priority
-  tags             = [var.nonweb_route_tag]
-}
-
 # ---- Private Google Access via private.googleapis.com ----------------------
 
 resource "google_dns_managed_zone" "googleapis" {

@@ -6,22 +6,20 @@ output "proxy_address" {
   value = module.swp.address
 }
 
-output "route_tag" {
-  description = "Tag that puts a workload on the proxy route, or null when every VM uses it."
-  value       = module.swp.route_tag
-}
-
-output "nonweb_route_tag" {
-  description = "Tag for non-web workloads on the non-web subnet (skips the proxy), or null."
-  value       = module.vpc.nonweb_route_tag
+output "proxied_source_ranges" {
+  description = "Every VM in these ranges egresses through the proxy."
+  value       = module.swp.proxied_source_ranges
 }
 
 output "firewall_policy" {
   value = module.egress_firewall.policy_name
 }
 
-output "test_vm" {
-  value = var.create_test_vm ? "gcloud compute ssh egress-test --tunnel-through-iap --zone ${var.region}-a --project ${var.project_id}" : null
+output "test_vms" {
+  value = var.create_test_vm ? {
+    app_sa = "gcloud compute ssh egress-test --tunnel-through-iap --zone ${var.region}-a --project ${var.project_id}"
+    no_sa  = "gcloud compute ssh egress-test-nosa --tunnel-through-iap --zone ${var.region}-a --project ${var.project_id}"
+  } : null
 }
 
 output "log_bucket" {

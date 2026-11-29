@@ -28,12 +28,6 @@ variable "nonweb_subnet_cidr" {
   default     = null
 }
 
-variable "swp_route_tag" {
-  description = "null (default here, because dev builds its own empty VPC) routes every VM through the proxy. Set a tag only to migrate a VPC with existing workloads one app at a time."
-  type        = string
-  default     = null
-}
-
 variable "swp_apps" {
   description = "Per-app domain allow lists for the proxy: name => { priority, service_accounts, domains }."
   type = map(object({
@@ -63,13 +57,19 @@ variable "denied_region_codes" {
 }
 
 variable "final_deny" {
-  description = "Deny all other egress. On by default in dev only because dev builds its own empty VPC; set false while discovering traffic on a VPC with existing workloads."
+  description = "Deny all other egress, so the VPC fails closed. Set false only while discovering traffic on a VPC with existing workloads."
   type        = bool
   default     = true
 }
 
+variable "guardrail_folder_id" {
+  description = "Numeric folder ID for the hierarchical egress guardrail (no internet from any other VPC in the folder). null skips it. Cuts off every other VPC in the folder: use a non-production folder first."
+  type        = string
+  default     = null
+}
+
 variable "create_test_vm" {
-  description = "Create a small VM on the proxy route, reachable over IAP SSH, to test the controls."
+  description = "Create two small VMs on the workload subnet, reachable over IAP SSH: one with an allow-listed service account, one with no service account."
   type        = bool
   default     = true
 }
@@ -99,6 +99,12 @@ variable "lock_log_bucket" {
 
 variable "siem_export" {
   description = "Export egress logs to Pub/Sub for a SIEM."
+  type        = bool
+  default     = false
+}
+
+variable "test_vm_external_ip" {
+  description = "Give both test VMs an external IP, to prove an external IP doesn't bypass the controls. Test only; blocked anyway if compute.vmExternalIpAccess is enforced."
   type        = bool
   default     = false
 }

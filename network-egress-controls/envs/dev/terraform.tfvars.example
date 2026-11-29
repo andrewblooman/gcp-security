@@ -11,12 +11,10 @@ swp_apps = {
   # }
 }
 
-# Every VM goes through the proxy by default. On a VPC with existing workloads,
-# migrate one app at a time with a tag, then remove it:
-# swp_route_tag = "use-swp"
+# Every VM on the workload subnet goes through the proxy: no tags, nothing to opt in to.
 
-# Non-web egress (SFTP etc.): set nonweb_subnet_cidr, put those workloads there and
-# give them the nonweb-egress tag so they skip the proxy and use the subnet's NAT.
+# Non-web egress (SFTP etc.): set nonweb_subnet_cidr and put those workloads there.
+# That subnet isn't proxied; the egress firewall only lets fqdn_allows out (via its NAT).
 # nonweb_subnet_cidr = "10.10.1.0/24"
 # fqdn_allows = {
 #   partner-sftp = {
@@ -38,3 +36,10 @@ test_vm_domains = ["api.github.com"]
 log_retention_days = 365
 lock_log_bucket    = false # true is IRREVERSIBLE: use in prod once retention is agreed
 siem_export        = false # true creates a Pub/Sub topic for your SIEM to subscribe to
+
+# Folder guardrail: no internet egress from any other VPC in this folder.
+# Cuts off every other VPC in the folder, so start with a non-production folder.
+# guardrail_folder_id = "123456789012"
+
+# Prove an external IP doesn't bypass the controls (test only)
+# test_vm_external_ip = true
