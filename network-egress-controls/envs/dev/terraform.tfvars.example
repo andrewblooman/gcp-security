@@ -23,11 +23,17 @@ swp_apps = {
 #   }
 # }
 
-# Agree with legal and compliance; this is an example.
-denied_region_codes = ["CN", "CU", "IR", "KP", "RU"]
+# UK sanctions (RU, BY) plus common high-risk jurisdictions. Agree with legal and compliance.
+denied_region_codes = ["BY", "CN", "CU", "IR", "KP", "RU"]
 
 # Step 1 org policies. Start on this project only, never the org on day one.
 # org_policy_parent = "projects/my-egress-dev"
 
 create_test_vm  = true
 test_vm_domains = ["api.github.com"]
+
+# Egress log retention (the _Default bucket keeps only 30 days).
+# FCA record-keeping and incident investigation typically need 1 year or more.
+log_retention_days = 365
+lock_log_bucket    = false # true is IRREVERSIBLE: use in prod once retention is agreed
+siem_export        = false # true creates a Pub/Sub topic for your SIEM to subscribe to

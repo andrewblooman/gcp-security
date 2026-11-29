@@ -18,7 +18,7 @@ modules/
                       #   optional non-web subnet + NAT, private.googleapis.com DNS
   secure-web-proxy/   # Step 2: gateway (NEXT_HOP_ROUTING_MODE), policy, URL list + rule per app, proxy route
   egress-firewall/    # Step 3: global network firewall policy and rules
-  egress-monitoring/  # Step 4: DNS query logging, deny alerts
+  egress-monitoring/  # Step 4: DNS query logging, deny alerts, long-term log bucket, optional SIEM export
 envs/
   dev/                # wires it together, plus an optional IAP-only test VM
 ```
@@ -28,8 +28,8 @@ envs/
 | Priority | Rule |
 | --- | --- |
 | 20 | (dev) IAP SSH to the test VM, ingress |
-| 100, 110, 120 | Deny threat intelligence lists: known malicious IPs, Tor exits, anonymous proxies |
-| 200 | Deny restricted countries (`denied_region_codes`, default CN, CU, IR, KP, RU). Agree yours with legal and compliance |
+| 100–140 | Deny threat intelligence lists: known malicious IPs, Tor exits, anonymous proxies, crypto miners, VPN providers |
+| 200 | Deny restricted countries (`denied_region_codes`, default BY, CN, CU, IR, KP, RU: UK sanctions on Russia and Belarus plus common high-risk jurisdictions). Agree yours with legal and compliance |
 | 300 | Allow RFC 1918 |
 | 310 | Allow tcp:443 to private.googleapis.com |
 | 400 | Allow tcp:80/443 for service accounts with a proxy allow rule. SWP decides |
@@ -37,6 +37,14 @@ envs/
 | 10000 | Deny all egress |
 
 All rules log. The VPC uses `BEFORE_CLASSIC_FIREWALL`, so old classic egress allow rules can't override the policy.
+
+## Logging and retention
+
+Firewall, proxy, DNS, NAT and flow logs are routed to their own log bucket (`egress-logs`) in the env's region, kept for `log_retention_days` (default 365). The `_Default` bucket only keeps 30 days, which is too short for FCA record-keeping or a late-discovered incident.
+
+- `lock_log_bucket = true` makes the retention immutable. This is **irreversible**, so use it in prod once retention is agreed.
+- `siem_export = true` also sends the same logs to a Pub/Sub topic (`egress-logs-siem`, stored in-region) for your SIEM to subscribe to.
+- Changes to the controls themselves (firewall policy, proxy, org policies) are Admin Activity audit logs, which GCP keeps for 400 days in `_Required`.
 
 ## Deploy
 
@@ -72,6 +80,9 @@ terraform plan -out=tfplan && terraform apply tfplan
 - **DNS:** a network can only have one DNS server policy. If the VPC already has one, turn off `dns_query_logging` and enable logging on the existing policy.
 - **Proxy limits:** a next hop proxy serves one region, one per VPC per region, IPv4 only. Unsupported and cross-region traffic is dropped silently.
 - **Cloud Run:** Direct VPC egress has no firewall rules logging. Test it separately, using network tags to put revisions on the proxy route.
+- **VPN providers list:** `iplist-vpn-providers` blocks commercial VPN endpoints. Check nobody relies on one (for example a vendor's support tooling) before enforcing, or remove it from `threat_intelligence_lists`.
+- **Unverified list names:** `iplist-crypto-miners` and `iplist-vpn-providers` haven't been checked against the current Cloud NGFW docs. A wrong name fails at apply, not silently.
+- **Occupied Ukraine regions:** Crimea, Donetsk and Luhansk are covered by UK sanctions but aren't ISO countries. Check whether Cloud NGFW supports special codes for them before relying on the country rule.
 - **Untested matchers:** the proxy-deny alert matches `resource.type="networkservices.googleapis.com/Gateway"` with `httpRequest.status=403`, which hasn't been checked against real proxy logs. Confirm with a refused request.
 - **Not covered:** TLS inspection (path filtering), DNS tunnelling controls, and VPC Service Controls. See the "What This Will Not Stop" table in the article.
 

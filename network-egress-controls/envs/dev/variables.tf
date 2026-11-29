@@ -53,7 +53,7 @@ variable "fqdn_allows" {
 
 variable "denied_region_codes" {
   type    = list(string)
-  default = ["CN", "CU", "IR", "KP", "RU"]
+  default = ["BY", "CN", "CU", "IR", "KP", "RU"]
 }
 
 variable "final_deny" {
@@ -83,4 +83,22 @@ variable "test_vm_domains" {
 variable "notification_channels" {
   type    = list(string)
   default = []
+}
+
+variable "log_retention_days" {
+  description = "Retention for the egress log bucket."
+  type        = number
+  default     = 365
+}
+
+variable "lock_log_bucket" {
+  description = "Lock log retention. Irreversible; leave false in dev."
+  type        = bool
+  default     = false
+}
+
+variable "siem_export" {
+  description = "Export egress logs to Pub/Sub for a SIEM."
+  type        = bool
+  default     = false
 }

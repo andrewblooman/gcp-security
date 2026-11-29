@@ -18,3 +18,11 @@ output "firewall_policy" {
 output "test_vm" {
   value = var.create_test_vm ? "gcloud compute ssh egress-test --tunnel-through-iap --zone ${var.region}-a --project ${var.project_id}" : null
 }
+
+output "log_bucket" {
+  value = module.monitoring.log_bucket
+}
+
+output "siem_topic" {
+  value = module.monitoring.siem_topic
+}

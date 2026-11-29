@@ -74,3 +74,68 @@ resource "google_monitoring_alert_policy" "proxy_deny" {
     content   = "A workload requested a domain that is not on its allow list. Add it (with an owner and a reason) or investigate."
   }
 }
+
+# ---- Retention: egress logs in their own bucket, kept for log_retention_days --
+# Logs still reach _Default (30 days) too; this bucket is the long-term record.
+
+locals {
+  egress_log_filter = <<-EOT
+    log_id("compute.googleapis.com/firewall")
+    OR log_id("compute.googleapis.com/vpc_flows")
+    OR log_id("compute.googleapis.com/nat_flows")
+    OR log_id("dns.googleapis.com/dns_queries")
+    OR resource.type="networkservices.googleapis.com/Gateway"
+  EOT
+}
+
+resource "google_logging_project_bucket_config" "egress" {
+  project        = var.project_id
+  location       = var.region
+  bucket_id      = "${var.name}-logs"
+  description    = "Egress control logs: firewall, Secure Web Proxy, DNS, NAT and VPC flows"
+  retention_days = var.log_retention_days
+  locked         = var.lock_log_bucket
+}
+
+# Same-project log bucket destination: no extra IAM needed for the writer identity
+resource "google_logging_project_sink" "egress" {
+  project                = var.project_id
+  name                   = "${var.name}-logs"
+  description            = "Route egress control logs to the ${var.name}-logs bucket"
+  destination            = "logging.googleapis.com/${google_logging_project_bucket_config.egress.id}"
+  filter                 = local.egress_log_filter
+  unique_writer_identity = true
+}
+
+# ---- Optional SIEM export via Pub/Sub -----------------------------------------
+
+resource "google_pubsub_topic" "siem" {
+  count = var.siem_export ? 1 : 0
+
+  project = var.project_id
+  name    = "${var.name}-logs-siem"
+
+  message_storage_policy {
+    allowed_persistence_regions = [var.region]
+  }
+}
+
+resource "google_logging_project_sink" "siem" {
+  count = var.siem_export ? 1 : 0
+
+  project                = var.project_id
+  name                   = "${var.name}-logs-siem"
+  description            = "Export egress control logs to the SIEM topic"
+  destination            = "pubsub.googleapis.com/${google_pubsub_topic.siem[0].id}"
+  filter                 = local.egress_log_filter
+  unique_writer_identity = true
+}
+
+resource "google_pubsub_topic_iam_member" "siem_sink_publisher" {
+  count = var.siem_export ? 1 : 0
+
+  project = var.project_id
+  topic   = google_pubsub_topic.siem[0].name
+  role    = "roles/pubsub.publisher"
+  member  = google_logging_project_sink.siem[0].writer_identity
+}

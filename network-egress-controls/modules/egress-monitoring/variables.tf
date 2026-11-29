@@ -31,3 +31,31 @@ variable "alert_rate_limit" {
   type        = string
   default     = "300s"
 }
+
+variable "region" {
+  description = "Location for the egress log bucket and SIEM topic, for example europe-west2 (keeps logs in the UK)."
+  type        = string
+}
+
+variable "log_retention_days" {
+  description = "How long the egress log bucket keeps firewall, proxy, DNS, NAT and flow logs. The _Default bucket only keeps 30 days."
+  type        = number
+  default     = 365
+
+  validation {
+    condition     = var.log_retention_days >= 1 && var.log_retention_days <= 3650
+    error_message = "log_retention_days must be between 1 and 3650."
+  }
+}
+
+variable "lock_log_bucket" {
+  description = "Lock the log bucket's retention so logs can't be deleted early. IRREVERSIBLE: the retention can never be reduced and the bucket can't be deleted while it holds logs."
+  type        = bool
+  default     = false
+}
+
+variable "siem_export" {
+  description = "Also export egress logs to a Pub/Sub topic for a SIEM to subscribe to."
+  type        = bool
+  default     = false
+}

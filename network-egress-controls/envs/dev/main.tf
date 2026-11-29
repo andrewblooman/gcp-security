@@ -8,6 +8,7 @@ locals {
     "logging.googleapis.com",
     "monitoring.googleapis.com",
     "orgpolicy.googleapis.com",
+    "pubsub.googleapis.com",
     "iap.googleapis.com",
   ]
 
@@ -92,8 +93,12 @@ module "monitoring" {
   source = "../../modules/egress-monitoring"
 
   project_id            = var.project_id
+  region                = var.region
   network_id            = module.vpc.network_id
   notification_channels = var.notification_channels
+  log_retention_days    = var.log_retention_days
+  lock_log_bucket       = var.lock_log_bucket
+  siem_export           = var.siem_export
 
   depends_on = [google_project_service.this]
 }

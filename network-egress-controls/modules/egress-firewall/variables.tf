@@ -15,19 +15,26 @@ variable "network_id" {
 }
 
 variable "threat_intelligence_lists" {
-  description = "Google Threat Intelligence lists to deny, one rule each from priority 100."
+  description = "Google Threat Intelligence lists to deny, one rule each from priority 100 (10 apart). Append new lists at the end so existing rules keep their priority."
   type        = list(string)
   default = [
     "iplist-known-malicious-ips",
     "iplist-tor-exit-nodes",
     "iplist-anon-proxies",
+    "iplist-crypto-miners", # common post-compromise payload
+    "iplist-vpn-providers", # tunnelling out via commercial VPNs; check for legitimate use first
   ]
+
+  validation {
+    condition     = length(var.threat_intelligence_lists) <= 10
+    error_message = "At most 10 lists: priorities 100-190 sit below the country rule at 200."
+  }
 }
 
 variable "denied_region_codes" {
-  description = "ISO 3166 country codes to deny (priority 200). An example list: agree yours with legal and compliance. Empty skips the rule."
+  description = "ISO 3166 country codes to deny (priority 200). Defaults cover UK (OFSI) sanctions on Russia and Belarus plus common high-risk jurisdictions. Agree yours with legal and compliance. Empty skips the rule."
   type        = list(string)
-  default     = ["CN", "CU", "IR", "KP", "RU"]
+  default     = ["BY", "CN", "CU", "IR", "KP", "RU"]
 }
 
 variable "internal_ranges" {

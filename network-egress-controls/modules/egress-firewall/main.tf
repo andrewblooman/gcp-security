@@ -2,7 +2,7 @@
 # lowest priority number first: deny bad destinations, allow what is needed,
 # deny the rest. Every rule logs.
 #
-#   100+   deny threat intelligence lists
+#   100+   deny threat intelligence lists (100-190)
 #   200    deny restricted countries
 #   300    allow internal ranges
 #   310    allow private.googleapis.com
