@@ -55,17 +55,54 @@ resource "google_network_services_gateway" "this" {
   delete_swg_autogen_router_on_destroy = true
 }
 
-# The VPC's way out to the internet. Untagged (route_tag = null), it applies to
-# every VM, so egress controls can't be skipped by forgetting a tag. Exceptions
-# opt OUT with a more preferred, tagged route (the non-web path).
-resource "google_compute_route" "via_proxy" {
-  project      = var.project_id
-  name         = "${var.name}-via-swp"
-  network      = var.network_id
-  dest_range   = "0.0.0.0/0"
-  next_hop_ilb = var.address
-  priority     = var.route_priority
-  tags         = var.route_tag == null ? null : [var.route_tag]
+# Force internet traffic from the proxied ranges to the proxy. Policy-based
+# routes are evaluated before static routes and match on source range, not on
+# tags or service accounts, so whoever creates a VM can't opt out of them. Only
+# the listed subnets are affected: the proxy-only subnet (Envoy) and the
+# non-web subnet keep normal routing.
+locals {
+  sources = { for i, cidr in var.proxied_source_ranges : tostring(i) => cidr }
+
+  bypasses = merge([
+    for i, src in var.proxied_source_ranges : {
+      for j, dst in var.bypass_dest_ranges : "${i}-${j}" => { src = src, dst = dst }
+    }
+  ]...)
+}
+
+resource "google_network_connectivity_policy_based_route" "via_proxy" {
+  for_each = local.sources
+
+  project         = var.project_id
+  name            = "${var.name}-via-swp-${each.key}"
+  description     = "Internet traffic from ${each.value} goes through Secure Web Proxy"
+  network         = var.network_id
+  priority        = var.route_priority
+  next_hop_ilb_ip = var.address
+
+  filter {
+    protocol_version = "IPV4"
+    src_range        = each.value
+    dest_range       = "0.0.0.0/0"
+  }
 
   depends_on = [google_network_services_gateway.this]
+}
+
+# Internal and Google API traffic keeps normal routing (wins on priority)
+resource "google_network_connectivity_policy_based_route" "bypass" {
+  for_each = local.bypasses
+
+  project               = var.project_id
+  name                  = "${var.name}-bypass-${each.key}"
+  description           = "${each.value.src} to ${each.value.dst} skips the proxy"
+  network               = var.network_id
+  priority              = var.bypass_priority
+  next_hop_other_routes = "DEFAULT_ROUTING"
+
+  filter {
+    protocol_version = "IPV4"
+    src_range        = each.value.src
+    dest_range       = each.value.dst
+  }
 }

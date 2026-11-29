@@ -8,12 +8,12 @@ output "address" {
   value       = var.address
 }
 
-output "route_tag" {
-  description = "Network tag that puts a workload on the proxy route, or null when the route applies to every VM."
-  value       = var.route_tag
-}
-
 output "service_accounts" {
   description = "Every service account with an allow rule (may repeat). Feed these to the egress firewall's web rule. Not deduplicated here: distinct() over computed emails makes the list length unknown at plan time."
   value       = flatten([for r in values(var.allow_rules) : r.service_accounts])
+}
+
+output "proxied_source_ranges" {
+  description = "Subnet ranges whose internet traffic is forced through the proxy."
+  value       = var.proxied_source_ranges
 }

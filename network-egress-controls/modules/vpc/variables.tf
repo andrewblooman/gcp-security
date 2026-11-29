@@ -24,21 +24,9 @@ variable "proxy_only_subnet_cidr" {
 }
 
 variable "nonweb_subnet_cidr" {
-  description = "Optional subnet with its own Cloud NAT for non-web egress (SFTP and similar). null skips it."
+  description = "Optional subnet with its own Cloud NAT for non-web egress (SFTP and similar). It is not proxied, so the egress firewall alone decides what leaves it. null skips it."
   type        = string
   default     = null
-}
-
-variable "nonweb_route_tag" {
-  description = "Network tag for non-web workloads. Their 0.0.0.0/0 traffic skips the proxy and leaves through the non-web subnet's NAT. On any other subnet the tag reaches nothing: no NAT, no external IP."
-  type        = string
-  default     = "nonweb-egress"
-}
-
-variable "nonweb_route_priority" {
-  description = "Priority of the non-web bypass route. Must be lower (more preferred) than the proxy route's priority (900 by default)."
-  type        = number
-  default     = 800
 }
 
 variable "private_google_access_dns" {

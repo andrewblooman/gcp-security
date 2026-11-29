@@ -28,7 +28,7 @@ output "nonweb_subnet_id" {
   value       = one(google_compute_subnetwork.nonweb[*].id)
 }
 
-output "nonweb_route_tag" {
-  description = "Tag for non-web workloads (skips the proxy), or null when there is no non-web subnet."
-  value       = var.nonweb_subnet_cidr == null ? null : var.nonweb_route_tag
+output "network_self_link" {
+  description = "VPC self link, for hierarchical firewall policy target_resources."
+  value       = google_compute_network.this.self_link
 }

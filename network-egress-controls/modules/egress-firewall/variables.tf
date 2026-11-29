@@ -115,7 +115,7 @@ variable "fqdn_allows" {
 }
 
 variable "final_deny" {
-  description = "Deny all other egress (priority 10000). Opt-in: enable once allow lists are built from discovery, or immediately on a new, empty VPC."
+  description = "Deny all other egress (priority 10000). On by default so the VPC fails closed: a VM with no allowed service account has no internet access. Set false only while discovering traffic on a VPC with existing workloads."
   type        = bool
-  default     = false
+  default     = true
 }

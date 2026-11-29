@@ -35,22 +35,41 @@ variable "ports" {
   default     = [80, 443]
 }
 
-variable "route_tag" {
+variable "proxied_source_ranges" {
   description = <<-EOT
-    Which VMs the proxy route applies to. Required, so the caller chooses explicitly:
-      null      every VM in the VPC (the target design: internet access always goes via the proxy)
-      "<tag>"   only VMs with this network tag. Use it to migrate an existing VPC one app at
-                a time, then switch to null.
-    Routes can't be scoped to a subnet, only to tags. The non-web path opts out with its
-    own, more preferred route (see the vpc module).
+    Subnet ranges whose internet traffic is forced through the proxy by policy-based
+    routes. No tags and no service accounts: every VM in these ranges is covered,
+    including one an attacker creates. Only list subnets in the proxy's region.
   EOT
-  type        = string
+  type        = list(string)
+
+  validation {
+    condition     = length(var.proxied_source_ranges) > 0
+    error_message = "List at least one proxied source range (the workload subnet)."
+  }
+}
+
+variable "bypass_dest_ranges" {
+  description = "Destinations from the proxied ranges that keep normal routing instead of the proxy: internal ranges and private.googleapis.com."
+  type        = list(string)
+  default     = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "199.36.153.8/30"]
 }
 
 variable "route_priority" {
-  description = "Proxy route priority. Must beat (be lower than) the default internet route, 1000."
+  description = "Policy-based route priority for the proxy route. Lower numbers win."
   type        = number
-  default     = 900
+  default     = 200
+}
+
+variable "bypass_priority" {
+  description = "Policy-based route priority for the bypass routes. Must be lower than route_priority so it wins."
+  type        = number
+  default     = 100
+
+  validation {
+    condition     = var.bypass_priority < var.route_priority
+    error_message = "bypass_priority must be lower (win over) route_priority."
+  }
 }
 
 variable "allow_rules" {
