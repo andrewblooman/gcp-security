@@ -55,9 +55,10 @@ resource "google_monitoring_alert_policy" "proxy_deny" {
   conditions {
     display_name = "Secure Web Proxy refused a request"
     condition_matched_log {
+      # Match the proxy's policy decision: an allowed destination can return its own 403
       filter = <<-EOT
         resource.type="networkservices.googleapis.com/Gateway"
-        httpRequest.status=403
+        jsonPayload.enforcedGatewaySecurityPolicy.matchedRules.action="DENIED"
       EOT
     }
   }

@@ -4,9 +4,9 @@ variable "project_id" {
 }
 
 variable "secrets" {
-  description = "Secrets to create, keyed by secret ID. accessors get roles/secretmanager.secretAccessor on that secret only."
+  description = "Secrets to create, keyed by secret ID. accessors (stable key => member) get roles/secretmanager.secretAccessor on that secret only."
   type = map(object({
-    accessors = optional(set(string), [])
+    accessors = optional(map(string), {})
     labels    = optional(map(string), {})
   }))
 }

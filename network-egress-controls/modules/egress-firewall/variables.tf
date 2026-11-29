@@ -84,10 +84,21 @@ variable "fqdn_allows" {
     condition     = alltrue([for r in values(var.fqdn_allows) : length(r.service_accounts) > 0])
     error_message = "Each FQDN allow must target at least one service account."
   }
+
+  # An empty list would widen the rule: no ports means every port, no FQDNs means any destination.
+  validation {
+    condition     = alltrue([for r in values(var.fqdn_allows) : length(r.ports) > 0 && length(r.fqdns) > 0])
+    error_message = "Each FQDN allow needs at least one port and one FQDN."
+  }
+
+  validation {
+    condition     = alltrue([for r in values(var.fqdn_allows) : contains(["tcp", "udp"], r.protocol)])
+    error_message = "protocol must be tcp or udp."
+  }
 }
 
 variable "final_deny" {
-  description = "Deny all other egress (priority 10000). Turn off only while discovering traffic."
+  description = "Deny all other egress (priority 10000). Opt-in: enable once allow lists are built from discovery, or immediately on a new, empty VPC."
   type        = bool
-  default     = true
+  default     = false
 }

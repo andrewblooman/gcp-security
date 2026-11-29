@@ -33,5 +33,6 @@ CI (`.github/workflows/terraform.yml`) runs the same checks: `fmt`, `validate` o
 ## Conventions
 
 - Comment the *why*, and the design step a resource implements, not what the HCL already says.
+- `for_each` keys and `count` must be known at plan time. Key IAM grants by a stable caller-supplied name, and keep possibly-computed values (emails, members) in map values. Never `distinct()` a list before taking its length for `count`.
 - Variables have a `description` and a type. Use `optional()` defaults and `validation` for inputs that can break security.
 - Commits use Conventional Commits, scoped by project, for example `feat(network-egress-controls): ...`.

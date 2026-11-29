@@ -14,6 +14,6 @@ output "route_tag" {
 }
 
 output "service_accounts" {
-  description = "Every service account with an allow rule. Feed these to the egress firewall's web rule."
-  value       = distinct(flatten([for r in values(var.allow_rules) : r.service_accounts]))
+  description = "Every service account with an allow rule (may repeat). Feed these to the egress firewall's web rule. Not deduplicated here: distinct() over computed emails makes the list length unknown at plan time."
+  value       = flatten([for r in values(var.allow_rules) : r.service_accounts])
 }

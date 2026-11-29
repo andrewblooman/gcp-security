@@ -10,6 +10,8 @@ module "remediation_pipeline" {
   linear_team_id         = var.linear_team_id
   repo_allowlist         = var.repo_allowlist
 
+  secret_versions = var.secret_versions
+
   job_image               = var.job_image
   job_extra_env           = var.job_extra_env
   job_deletion_protection = false # dev: allow teardown

@@ -68,9 +68,12 @@ variable "secret_env" {
 }
 
 variable "iam_members" {
-  description = "Job-level IAM grants: role => set of members."
-  type        = map(set(string))
-  default     = {}
+  description = "Additive job IAM grants, as stable key => { role, member }. Keys must be known at plan time; members may be computed."
+  type = map(object({
+    role   = string
+    member = string
+  }))
+  default = {}
 }
 
 variable "labels" {

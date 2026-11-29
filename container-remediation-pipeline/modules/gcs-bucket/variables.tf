@@ -38,9 +38,12 @@ variable "labels" {
 }
 
 variable "iam_members" {
-  description = "Bucket IAM grants: role => set of members. Additive (google_storage_bucket_iam_member)."
-  type        = map(set(string))
-  default     = {}
+  description = "Additive bucket IAM grants, as stable key => { role, member }. Keys must be known at plan time; members may be computed."
+  type = map(object({
+    role   = string
+    member = string
+  }))
+  default = {}
 }
 
 variable "kms_key_name" {

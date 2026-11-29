@@ -9,6 +9,8 @@ resource "google_service_account" "test_vm" {
   project      = var.project_id
   account_id   = "egress-test"
   display_name = "Egress controls test VM"
+
+  depends_on = [google_project_service.this]
 }
 
 resource "google_compute_instance" "test_vm" {

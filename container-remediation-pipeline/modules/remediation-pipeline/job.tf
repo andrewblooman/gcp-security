@@ -33,8 +33,8 @@ module "job" {
   # scan.yaml starts this one job with per-run env overrides. Both roles are
   # needed: the executor role has no run.jobs.get, which `gcloud run jobs execute` calls first.
   iam_members = {
-    "roles/run.jobsExecutorWithOverrides" = [local.sa["image-scanner"]]
-    "roles/run.viewer"                    = [local.sa["image-scanner"]]
+    scanner-execute = { role = "roles/run.jobsExecutorWithOverrides", member = local.sa["image-scanner"] }
+    scanner-view    = { role = "roles/run.viewer", member = local.sa["image-scanner"] }
   }
 
   # Accessor grants must exist before the job revision tries to read the secrets

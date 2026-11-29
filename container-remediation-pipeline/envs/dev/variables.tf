@@ -59,3 +59,13 @@ variable "alert_notification_channels" {
   type    = list(string)
   default = []
 }
+
+variable "secret_versions" {
+  description = "Pinned Secret Manager versions the job reads. Rotate by adding a version, then bumping it here."
+  type = object({
+    anthropic_api_key = optional(string, "1")
+    linear_api_key    = optional(string, "1")
+    github_app_key    = optional(string, "1")
+  })
+  default = {}
+}

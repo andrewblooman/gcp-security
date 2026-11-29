@@ -60,7 +60,7 @@ terraform plan -out=tfplan && terraform apply tfplan
 
 ### Roll out safely
 
-1. **Discover.** Apply with `final_deny = false` and no `swp_apps`. Build allow lists from DNS query logs:
+1. **Discover.** Apply with `final_deny = false` (the module default; dev turns it on because it builds an empty VPC) and no `swp_apps`. Build allow lists from DNS query logs:
    ```
    logName:"dns.googleapis.com%2Fdns_queries"
    ```
@@ -83,7 +83,7 @@ terraform plan -out=tfplan && terraform apply tfplan
 - **VPN providers list:** `iplist-vpn-providers` blocks commercial VPN endpoints. Check nobody relies on one (for example a vendor's support tooling) before enforcing, or remove it from `threat_intelligence_lists`.
 - **Unverified list names:** `iplist-crypto-miners` and `iplist-vpn-providers` haven't been checked against the current Cloud NGFW docs. A wrong name fails at apply, not silently.
 - **Occupied Ukraine regions:** Crimea, Donetsk and Luhansk are covered by UK sanctions but aren't ISO countries. Check whether Cloud NGFW supports special codes for them before relying on the country rule.
-- **Untested matchers:** the proxy-deny alert matches `resource.type="networkservices.googleapis.com/Gateway"` with `httpRequest.status=403`, which hasn't been checked against real proxy logs. Confirm with a refused request.
+- **Untested matcher:** the proxy-deny alert matches `jsonPayload.enforcedGatewaySecurityPolicy.matchedRules.action="DENIED"`, the field Google's Secure Web Proxy logging docs describe. It hasn't been checked against real proxy logs, including for requests denied by default because no rule matched. Confirm with a refused request.
 - **Not covered:** TLS inspection (path filtering), DNS tunnelling controls, and VPC Service Controls. See the "What This Will Not Stop" table in the article.
 
 Built from the article's commands, which have not been run end to end either. Build it in a non-production project first.

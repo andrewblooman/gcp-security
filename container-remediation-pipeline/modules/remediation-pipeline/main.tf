@@ -82,8 +82,11 @@ module "apps_registry" {
   description   = "Application images, scanned on push and nightly"
   labels        = var.labels
 
-  writers = [local.sa["app-build"]]
-  readers = [local.sa["image-scanner"], local.sa["vuln-remediator"]]
+  writers = { app-build = local.sa["app-build"] }
+  readers = {
+    image-scanner   = local.sa["image-scanner"]
+    vuln-remediator = local.sa["vuln-remediator"]
+  }
 
   depends_on = [google_project_service.this]
 }
@@ -121,8 +124,9 @@ module "report_bucket" {
 
   # The scanner creates and reads reports (create-if-absent is the lock); the job only reads
   iam_members = {
-    "roles/storage.objectCreator" = [local.sa["image-scanner"]]
-    "roles/storage.objectViewer"  = [local.sa["image-scanner"], local.sa["vuln-remediator"]]
+    scanner-create = { role = "roles/storage.objectCreator", member = local.sa["image-scanner"] }
+    scanner-read   = { role = "roles/storage.objectViewer", member = local.sa["image-scanner"] }
+    job-read       = { role = "roles/storage.objectViewer", member = local.sa["vuln-remediator"] }
   }
 
   depends_on = [google_project_service.this]
@@ -134,9 +138,9 @@ module "secrets" {
   project_id = var.project_id
 
   secrets = {
-    anthropic-api-key = { accessors = [local.sa["vuln-remediator"]], labels = var.labels }
-    linear-api-key    = { accessors = [local.sa["vuln-remediator"]], labels = var.labels }
-    github-app-key    = { accessors = [local.sa["vuln-remediator"]], labels = var.labels }
+    anthropic-api-key = { accessors = { vuln-remediator = local.sa["vuln-remediator"] }, labels = var.labels }
+    linear-api-key    = { accessors = { vuln-remediator = local.sa["vuln-remediator"] }, labels = var.labels }
+    github-app-key    = { accessors = { vuln-remediator = local.sa["vuln-remediator"] }, labels = var.labels }
   }
 
   depends_on = [google_project_service.this]

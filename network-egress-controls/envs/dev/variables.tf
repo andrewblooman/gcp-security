@@ -57,7 +57,7 @@ variable "denied_region_codes" {
 }
 
 variable "final_deny" {
-  description = "Set false only while discovering traffic from DNS logs."
+  description = "Deny all other egress. On by default in dev only because dev builds its own empty VPC; set false while discovering traffic on a VPC with existing workloads."
   type        = bool
   default     = true
 }

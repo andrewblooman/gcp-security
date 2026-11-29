@@ -139,6 +139,13 @@ variable "build_config_repo_uri" {
   description = "GitHub repo holding scan.yaml and rescan.yaml, for example https://github.com/my-org/gcp-cloudbuild-ai-remediation. It must already be connected to Cloud Build (1st gen GitHub App connection). null skips the triggers and scheduler."
   type        = string
   default     = null
+
+  # scan.yaml / rescan.yaml ship REPLACE_WITH_VERIFIED_DIGEST placeholders, so
+  # builds can't pull their images unless verified digests are supplied here.
+  validation {
+    condition     = var.build_config_repo_uri == null || (var.trivy_image != null && var.sdk_image != null)
+    error_message = "Setting build_config_repo_uri requires trivy_image and sdk_image (verified, digest-pinned)."
+  }
 }
 
 variable "build_config_branch" {
@@ -148,7 +155,7 @@ variable "build_config_branch" {
 }
 
 variable "trivy_image" {
-  description = "Overrides _TRIVY_IMAGE in scan.yaml. Must be pinned by digest. null keeps the default in the file."
+  description = "_TRIVY_IMAGE for scan.yaml, pinned by a digest you have verified. Required when build_config_repo_uri is set."
   type        = string
   default     = null
 
@@ -159,7 +166,7 @@ variable "trivy_image" {
 }
 
 variable "sdk_image" {
-  description = "Overrides _SDK_IMAGE in scan.yaml and rescan.yaml. Must be pinned by digest. null keeps the default in the files."
+  description = "_SDK_IMAGE for scan.yaml and rescan.yaml, pinned by a digest you have verified. Required when build_config_repo_uri is set."
   type        = string
   default     = null
 

@@ -32,13 +32,13 @@ variable "labels" {
 }
 
 variable "readers" {
-  description = "Members granted roles/artifactregistry.reader on the repository."
-  type        = set(string)
-  default     = []
+  description = "Members granted roles/artifactregistry.reader, as stable key => member. Keys must be known at plan time; members may be computed."
+  type        = map(string)
+  default     = {}
 }
 
 variable "writers" {
-  description = "Members granted roles/artifactregistry.writer on the repository."
-  type        = set(string)
-  default     = []
+  description = "Members granted roles/artifactregistry.writer, as stable key => member. Keys must be known at plan time; members may be computed."
+  type        = map(string)
+  default     = {}
 }

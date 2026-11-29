@@ -48,16 +48,8 @@ resource "google_cloud_run_v2_job" "this" {
   }
 }
 
-locals {
-  iam = merge([
-    for role, members in var.iam_members : {
-      for member in members : "${role} ${member}" => { role = role, member = member }
-    }
-  ]...)
-}
-
 resource "google_cloud_run_v2_job_iam_member" "this" {
-  for_each = local.iam
+  for_each = var.iam_members
 
   project  = var.project_id
   location = var.location

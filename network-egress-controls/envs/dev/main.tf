@@ -1,6 +1,7 @@
 locals {
   apis = [
     "compute.googleapis.com",
+    "iam.googleapis.com",
     "networksecurity.googleapis.com",
     "networkservices.googleapis.com",
     "certificatemanager.googleapis.com",

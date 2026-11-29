@@ -9,8 +9,8 @@ resource "google_artifact_registry_repository" "this" {
 
 locals {
   iam = merge(
-    { for m in var.readers : "roles/artifactregistry.reader ${m}" => { role = "roles/artifactregistry.reader", member = m } },
-    { for m in var.writers : "roles/artifactregistry.writer ${m}" => { role = "roles/artifactregistry.writer", member = m } },
+    { for k, m in var.readers : "reader-${k}" => { role = "roles/artifactregistry.reader", member = m } },
+    { for k, m in var.writers : "writer-${k}" => { role = "roles/artifactregistry.writer", member = m } },
   )
 }
 

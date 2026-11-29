@@ -16,7 +16,7 @@ resource "google_secret_manager_secret" "this" {
 locals {
   iam = merge([
     for id, secret in var.secrets : {
-      for member in secret.accessors : "${id} ${member}" => { id = id, member = member }
+      for key, member in secret.accessors : "${id} ${key}" => { id = id, member = member }
     }
   ]...)
 }

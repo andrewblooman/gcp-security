@@ -106,6 +106,8 @@ resource "google_compute_network_firewall_policy_rule" "allow_private_google_api
   }
 }
 
+# count uses the list length (known at plan even when the emails are not);
+# deduplicate only in the value.
 resource "google_compute_network_firewall_policy_rule" "allow_web_via_proxy" {
   count = length(var.web_service_accounts) > 0 ? 1 : 0
 
@@ -117,7 +119,7 @@ resource "google_compute_network_firewall_policy_rule" "allow_web_via_proxy" {
   direction               = "EGRESS"
   action                  = "allow"
   enable_logging          = true
-  target_service_accounts = var.web_service_accounts
+  target_service_accounts = distinct(var.web_service_accounts)
 
   match {
     dest_ip_ranges = ["0.0.0.0/0"]

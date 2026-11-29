@@ -11,8 +11,13 @@ repo_allowlist         = ["my-app"]
 # Phase 2: set once the image is pushed and the repo is connected to Cloud Build
 # job_image             = "europe-west2-docker.pkg.dev/my-security-dev/security/vuln-remediator@sha256:..."
 # build_config_repo_uri = "https://github.com/andrewblooman/gcp-cloudbuild-ai-remediation"
-# trivy_image           = "aquasec/trivy@sha256:..."
-# sdk_image             = "gcr.io/google.com/cloudsdktool/cloud-sdk:slim@sha256:..."
+# trivy_image           = "aquasec/trivy@sha256:..."                             # required with build_config_repo_uri
+# sdk_image             = "gcr.io/google.com/cloudsdktool/cloud-sdk:slim@sha256:..." # required with build_config_repo_uri
+
+# Rotate a secret: gcloud secrets versions add <id> ..., then bump its version here
+# secret_versions = {
+#   anthropic_api_key = "2"
+# }
 
 # job_extra_env = {
 #   CLAUDE_MAX_TURNS      = "30"

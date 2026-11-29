@@ -42,16 +42,8 @@ resource "google_storage_bucket" "this" {
   }
 }
 
-locals {
-  iam = merge([
-    for role, members in var.iam_members : {
-      for member in members : "${role} ${member}" => { role = role, member = member }
-    }
-  ]...)
-}
-
 resource "google_storage_bucket_iam_member" "this" {
-  for_each = local.iam
+  for_each = var.iam_members
 
   bucket = google_storage_bucket.this.name
   role   = each.value.role

@@ -30,7 +30,7 @@ envs/
 | 12 | `scan-pushed-images`, `scan-image` and `rescan-running` triggers, `nightly-rescan` scheduler (only when `build_config_repo_uri` and `job_image` are set) |
 | 14 | Alert policy on failed job executions |
 
-Trigger substitutions set `_REGION`, `_ALLOWED_PREFIX`, `_BUCKET`, `_JOB`, `_SCAN_TRIGGER` and, optionally, `_TRIVY_IMAGE` / `_SDK_IMAGE`. The substitution defaults in `scan.yaml` / `rescan.yaml` don't need editing per project.
+Trigger substitutions set `_REGION`, `_ALLOWED_PREFIX`, `_BUCKET`, `_JOB`, `_SCAN_TRIGGER`, `_TRIVY_IMAGE` and `_SDK_IMAGE`. The substitution defaults in `scan.yaml` / `rescan.yaml` don't need editing per project.
 
 ## Deploy order
 
@@ -54,7 +54,7 @@ terraform apply
 2. Build and push the job image (upstream README step 10) to the `job_image_repository` output, and note the digest.
 3. Connect the remediation repo to Cloud Build (1st-gen Cloud Build GitHub App, in the console).
 
-**Phase 2: job and triggers.** Set `job_image` (digest-pinned), `build_config_repo_uri` and, ideally, `trivy_image` / `sdk_image`, then `terraform apply` again.
+**Phase 2: job and triggers.** Set `job_image`, `build_config_repo_uri`, `trivy_image` and `sdk_image`, then `terraform apply` again. All three images must be pinned by digests you have verified. The build images are required because `scan.yaml` and `rescan.yaml` ship `REPLACE_WITH_VERIFIED_DIGEST` placeholders. Check the digests with `docker buildx imagetools inspect <image>`.
 
 Still manual: the GitHub App and Linear setup (upstream steps 6–7), and labelling app images (step 13).
 
