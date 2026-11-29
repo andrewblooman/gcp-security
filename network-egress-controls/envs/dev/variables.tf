@@ -1,0 +1,86 @@
+variable "project_id" {
+  type = string
+}
+
+variable "region" {
+  type    = string
+  default = "europe-west2"
+}
+
+variable "network_name" {
+  type    = string
+  default = "egress-vpc"
+}
+
+variable "workload_subnet_cidr" {
+  type    = string
+  default = "10.10.0.0/24"
+}
+
+variable "proxy_only_subnet_cidr" {
+  type    = string
+  default = "10.129.0.0/23"
+}
+
+variable "nonweb_subnet_cidr" {
+  description = "Subnet with Cloud NAT for non-web egress. null skips it."
+  type        = string
+  default     = null
+}
+
+variable "swp_apps" {
+  description = "Per-app domain allow lists for the proxy: name => { priority, service_accounts, domains }."
+  type = map(object({
+    priority         = number
+    service_accounts = list(string)
+    domains          = list(string)
+    description      = optional(string)
+  }))
+  default = {}
+}
+
+variable "fqdn_allows" {
+  description = "Non-web egress allows for workloads in the non-web subnet. See modules/egress-firewall."
+  type = map(object({
+    priority         = number
+    service_accounts = list(string)
+    fqdns            = list(string)
+    protocol         = optional(string, "tcp")
+    ports            = list(string)
+  }))
+  default = {}
+}
+
+variable "denied_region_codes" {
+  type    = list(string)
+  default = ["CU", "IR", "KP"]
+}
+
+variable "final_deny" {
+  description = "Set false only while discovering traffic from DNS logs."
+  type        = bool
+  default     = true
+}
+
+variable "org_policy_parent" {
+  description = "Where to set the Step 1 org policies (organizations/<id>, folders/<id> or projects/<id>). null skips them."
+  type        = string
+  default     = null
+}
+
+variable "create_test_vm" {
+  description = "Create a small VM on the proxy route, reachable over IAP SSH, to test the controls."
+  type        = bool
+  default     = true
+}
+
+variable "test_vm_domains" {
+  description = "Domains the test VM may reach through the proxy."
+  type        = list(string)
+  default     = ["api.github.com"]
+}
+
+variable "notification_channels" {
+  type    = list(string)
+  default = []
+}
