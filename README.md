@@ -1,5 +1,6 @@
 # gcp-security
 
+[![terraform](https://github.com/andrewblooman/gcp-security/actions/workflows/terraform.yml/badge.svg)](https://github.com/andrewblooman/gcp-security/actions/workflows/terraform.yml)
 [![Google Cloud](https://img.shields.io/badge/Google_Cloud-security-4285F4?logo=googlecloud&logoColor=white)](https://cloud.google.com/security)
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.9-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
 [![Google provider](https://img.shields.io/badge/hashicorp%2Fgoogle-~%3E%207.0-844FBA?logo=terraform&logoColor=white)](https://registry.terraform.io/providers/hashicorp/google/latest)
@@ -52,4 +53,4 @@ terraform apply tfplan
 
 ## Status
 
-These projects are reference implementations for a blog series on GCP security. They pass `terraform validate` and a Snyk IaC scan, but have not been applied end to end in a real project. Deploy them to a non-production project first.
+These projects are reference implementations for a blog series on GCP security. CI runs `terraform fmt`, `terraform validate` on every env and a Snyk IaC scan on each pull request, but have not been applied end to end in a real project. Deploy them to a non-production project first.

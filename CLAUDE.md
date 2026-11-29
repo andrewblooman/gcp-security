@@ -11,6 +11,8 @@ cd <project>/envs/dev && terraform init -backend=false && terraform validate
 
 Validate every env you touch. Run a Snyk IaC scan (`snyk_iac_scan`) on any changed project, and fix new findings or say explicitly why one is accepted. If a project ever gains scripts, use `python3.14`.
 
+CI (`.github/workflows/terraform.yml`) runs the same checks: `fmt`, `validate` on every `<project>/envs/<env>` (found automatically, using the committed lock file), and Snyk IaC failing on medium or above. Actions are pinned by commit SHA; keep them pinned.
+
 ## Layout rules
 
 - `<project>/modules/<name>/`: reusable. Holds `main.tf`, `variables.tf`, `outputs.tf` and `versions.tf`. **No** provider blocks, backend or tfvars. Pin `hashicorp/google` as `>= 7.0, < 8.0`.
