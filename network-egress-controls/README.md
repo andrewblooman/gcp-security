@@ -29,7 +29,7 @@ envs/
 | --- | --- |
 | 20 | (dev) IAP SSH to the test VM, ingress |
 | 100, 110, 120 | Deny threat intelligence lists: known malicious IPs, Tor exits, anonymous proxies |
-| 200 | Deny restricted countries (`denied_region_codes`, an example list) |
+| 200 | Deny restricted countries (`denied_region_codes`, default CN, CU, IR, KP, RU). Agree yours with legal and compliance |
 | 300 | Allow RFC 1918 |
 | 310 | Allow tcp:443 to private.googleapis.com |
 | 400 | Allow tcp:80/443 for service accounts with a proxy allow rule. SWP decides |

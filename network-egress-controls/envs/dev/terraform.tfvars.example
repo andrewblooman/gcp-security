@@ -24,7 +24,7 @@ swp_apps = {
 # }
 
 # Agree with legal and compliance; this is an example.
-denied_region_codes = ["CU", "IR", "KP"]
+denied_region_codes = ["CN", "CU", "IR", "KP", "RU"]
 
 # Step 1 org policies. Start on this project only, never the org on day one.
 # org_policy_parent = "projects/my-egress-dev"

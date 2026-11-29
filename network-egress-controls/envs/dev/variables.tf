@@ -53,7 +53,7 @@ variable "fqdn_allows" {
 
 variable "denied_region_codes" {
   type    = list(string)
-  default = ["CU", "IR", "KP"]
+  default = ["CN", "CU", "IR", "KP", "RU"]
 }
 
 variable "final_deny" {

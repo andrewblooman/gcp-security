@@ -27,7 +27,7 @@ variable "threat_intelligence_lists" {
 variable "denied_region_codes" {
   description = "ISO 3166 country codes to deny (priority 200). An example list: agree yours with legal and compliance. Empty skips the rule."
   type        = list(string)
-  default     = ["CU", "IR", "KP"]
+  default     = ["CN", "CU", "IR", "KP", "RU"]
 }
 
 variable "internal_ranges" {
