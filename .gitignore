@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local config: may hold project IDs, never commit
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+
+# Lock files are committed for envs, not for reusable modules
+*/modules/**/.terraform.lock.hcl
+
+# Reference documents stay local
+*.pdf
